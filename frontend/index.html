@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Upload DOCX - AccessiPDF{% endblock %}
+{% block content %}
+
+<main class="flex-grow container mx-auto px-4 py-10">
+  <form id="uploadForm" action="/upload" method="POST" enctype="multipart/form-data">
+    <div class="bg-white p-6 rounded-lg shadow-md max-w-2xl mx-auto">
+      <div class="text-center mb-4">
+        <input type="file" name="docx_file" id="docx_file" accept=".docx" class="hidden">
+        <button type="button" id="browseBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md">
+          Select DOCX File
+        </button>
+        <p id="fileName" class="mt-2 text-gray-700"></p>
+      </div>
+
+      <div id="progressWrapper" class="mt-4 hidden">
+        <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
+          <div id="progressBar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+        </div>
+        <p class="text-sm text-gray-500 text-right mt-1" id="progressText">0%</p>
+      </div>
+
+      <button id="generateBtn" type="submit" class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-md hover:bg-indigo-700 transition disabled:opacity-50" disabled>
+        Upload and Process
+      </button>
+    </div>
+  </form>
+</main>
+
+<script>
+const fileInput = document.getElementById('docx_file');
+const browseBtn = document.getElementById('browseBtn');
+const fileName = document.getElementById('fileName');
+const generateBtn = document.getElementById('generateBtn');
+const uploadForm = document.getElementById('uploadForm');
+const progressWrapper = document.getElementById('progressWrapper');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+
+browseBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => {
+  if (e.target.files.length) {
+    fileName.textContent = e.target.files[0].name;
+    generateBtn.disabled = false;
+  }
+});
+
+uploadForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!fileInput.files.length) return alert('Select a DOCX file');
+
+  progressWrapper.classList.remove('hidden');
+  generateBtn.disabled = true;
+  progressBar.style.width = '0%';
+  progressText.textContent = '0%';
+
+  const formData = new FormData(uploadForm);
+  fetch('/upload', { method: 'POST', body: formData })
+    .then(res => res.json())
+    .then(data => {
+      if (!data.task_id) throw new Error(data.error || 'Upload failed');
+      const taskId = data.task_id;
+
+      const interval = setInterval(async () => {
+        const statusRes = await fetch(`/status/${taskId}`);
+        const statusData = await statusRes.json();
+        const progress = statusData.progress || 0;
+        progressBar.style.width = `${progress}%`;
+        progressText.textContent = `${progress}%`;
+
+        if (progress >= 70) {  // HTML + AI alt text ready
+          clearInterval(interval);
+          // If there are images, go to edit alt text
+          if (statusData.has_images) {
+            window.location.href = `/edit_alt_text/${taskId}`;
+          } else {
+            // No images, go directly to summary/download
+            window.location.href = `/summary/${taskId}`;
+          }
+        }
+
+        if (progress === -1) {
+          clearInterval(interval);
+          alert('Error: ' + statusData.error);
+          generateBtn.disabled = false;
+        }
+      }, 1000);
+    })
+    .catch(err => {
+      alert('Upload failed: ' + err.message);
+      generateBtn.disabled = false;
+    });
+});
+</script>
+
+{% endblock %}

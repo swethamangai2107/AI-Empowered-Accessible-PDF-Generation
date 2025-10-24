@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Accessibility Summary - AccessiPDF{% endblock %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-6 text-indigo-700">Accessibility Summary</h2>
+
+<div class="bg-white p-6 rounded-lg shadow-md space-y-6">
+
+  <!-- Language -->
+  <div>
+    <h3 class="text-lg font-semibold mb-2">Detected Language</h3>
+    <p class="text-gray-700">{{ summary.language }}</p>
+  </div>
+
+  <!-- Metadata -->
+  <div>
+    <h3 class="text-lg font-semibold mb-2">PDF Metadata</h3>
+    <ul class="list-disc list-inside text-gray-700">
+      <li><strong>Title:</strong> {{ summary.metadata.title }}</li>
+      <li><strong>Author:</strong> {{ summary.metadata.author }}</li>
+      <li><strong>Subject:</strong> {{ summary.metadata.subject }}</li>
+      <li><strong>Keywords:</strong> {{ summary.metadata.keywords }}</li>
+    </ul>
+  </div>
+
+  <!-- Images & Alt Texts -->
+  {% if summary.images %}
+  <div>
+    <h3 class="text-lg font-semibold mb-2">Images & Alt Texts</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for img in summary.images %}
+      <div class="border p-2 rounded flex items-center space-x-4">
+        <img src="{{ img.src }}" alt="Image preview" class="w-20 h-20 object-contain border rounded">
+        <p class="text-gray-700"><strong>Alt:</strong> {{ img.alt }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Hyperlinks -->
+  {% if summary.links %}
+  <div>
+    <h3 class="text-lg font-semibold mb-2">Enhanced Hyperlinks</h3>
+    <ul class="list-disc list-inside text-gray-700">
+      {% for link in summary.links %}
+      <li><a href="{{ link.href }}" class="text-indigo-600 underline">{{ link.text }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Download Buttons -->
+  <div class="flex flex-col md:flex-row gap-4 mt-4">
+    <a href="/output/{{ summary.html_filename }}" class="w-full md:w-1/2 bg-indigo-600 text-white py-3 rounded hover:bg-indigo-700 text-center">Download HTML</a>
+    <a href="/pdf/{{ summary.pdf_filename }}" class="w-full md:w-1/2 bg-green-500 text-white py-3 rounded hover:bg-green-600 text-center">Download PDF</a>
+  </div>
+
+</div>
+
+{% endblock %}

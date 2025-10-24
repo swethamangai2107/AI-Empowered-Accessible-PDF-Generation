@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Welcome - AccessiPDF{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+
+  <!-- About Accessible PDFs -->
+  <section class="bg-white p-8 rounded-lg shadow-md">
+    <h3 class="text-xl font-semibold mb-4 text-indigo-700">About Accessible PDFs & Standards</h3>
+    <ul class="list-disc list-inside space-y-3">
+      <li>Designed for everyone, including people with disabilities</li>
+      <li>Proper tagging for structure and reading order</li>
+      <li>Alt text for images for screen readers</li>
+      <li>Keyboard navigable layout</li>
+      <li>Compliance with PDF/UA and WCAG standards</li>
+      <li>
+        Learn more about 
+        <a href="https://www.pdfa.org/pdfua/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline hover:text-indigo-800">PDF/UA</a> 
+        and 
+        <a href="https://www.w3.org/WAI/standards-guidelines/wcag/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline hover:text-indigo-800">WCAG</a>.
+      </li>
+    </ul>
+  </section>
+
+  <!-- Welcome Center -->
+  <section class="bg-white p-8 rounded-lg shadow-md text-center">
+    <h2 class="text-2xl font-bold mb-6 text-indigo-700">Welcome to AccessiPDF</h2>
+    <p class="mb-8 text-gray-600">Create accessible PDFs with AI. Please register if you're a new user, or log in if you already have an account.</p>
+    <div class="flex flex-col gap-4">
+      <a href="/register" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-md font-semibold transition transform hover:scale-105">Register</a>
+      <a href="/login" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-md font-semibold transition transform hover:scale-105">Login</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="bg-white p-8 rounded-lg shadow-md">
+    <h3 class="text-xl font-semibold mb-4 text-indigo-700">What AccessiPDF Offers</h3>
+    <ul class="list-disc list-inside space-y-3">
+      <li>AI-powered conversion from Word to accessible PDF</li>
+      <li>Automatic tagging for assistive technology</li>
+      <li>Alt text generation for images</li>
+      <li>Drag-and-drop file upload</li>
+      <li>Fast and accurate PDF creation</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
